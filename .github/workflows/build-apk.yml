@@ -22,9 +22,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor and Build Android Project
+      - name: Install Dependencies and Bundle XLSX Offline
         run: |
           npm install
+          npm install xlsx-js-style
+          cp node_modules/xlsx-js-style/dist/xlsx.bundle.js www/xlsx.bundle.js
           npx cap add android
           npx cap sync android
 
