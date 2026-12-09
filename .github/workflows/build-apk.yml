@@ -8,36 +8,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Install Dependencies and Bundle XLSX Offline
+      - name: Install and Bundle XLSX
         run: |
           npm install
-          npm install xlsx-js-style
-          cp node_modules/xlsx-js-style/dist/xlsx.bundle.js www/xlsx.bundle.js
+          curl -fL "https://unpkg.com" -o www/xlsx.bundle.js
           npx cap add android
           npx cap sync android
-
-      - name: Build Debug APK
+      - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ElNourPayroll-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
