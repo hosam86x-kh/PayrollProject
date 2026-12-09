@@ -1,5 +1,5 @@
 var DB = { month: "", cib: 0, bm: 0, sites: {}, base: null, cash: {}, custodyTx: [] };
-var rawWorkbookB64 = "", currentModalKey = "";
+var rawWorkbookBuf = null, currentModalKey = "";
 var SITE_AR = {
   "sum": "ملخص الرواتب", "10th of ramadan": "العاشر من رمضان", "maadi": "المعادي",
   "zamalek": "الزمالك", "nasr city": "مدينة نصر", "october": "6 أكتوبر",
@@ -26,7 +26,7 @@ function saveDB() {
     if (!db) return;
     var tx = db.transaction("kv", "readwrite");
     tx.objectStore("kv").put(DB, "db_data");
-    if (rawWorkbookB64) tx.objectStore("kv").put(rawWorkbookB64, "raw_wb");
+    if (rawWorkbookBuf) tx.objectStore("kv").put(rawWorkbookBuf, "raw_wb");
   });
 }
 function loadDB(done) {
@@ -37,7 +37,7 @@ function loadDB(done) {
     var r1 = st.get("db_data"), r2 = st.get("raw_wb");
     tx.oncomplete = function() {
       if (r1.result) DB = Object.assign(DB, r1.result);
-      if (r2.result) rawWorkbookB64 = r2.result;
+      if (r2.result) rawWorkbookBuf = r2.result;
       done();
     };
     tx.onerror = function() { done(); };
@@ -52,6 +52,7 @@ function calcEmp(e) {
   e.netFinal = Math.round((e.netBefore - num(e.loans)) * 100) / 100;
   return e;
 }
+
 function parseWorkbook(wb, fileName) {
   var sites = {}, det = fileName.replace(/\.[^/.]+$/, "");
   wb.SheetNames.forEach(function(sn) {
@@ -118,6 +119,7 @@ function openEmpModal(key) {
   var g0 = 0; recs.forEach(function(x) { g0 += x.emp.netFinal; }); document.getElementById("mGrandNet").textContent = fmt(g0);
   document.getElementById("empModal").classList.add("open");
 }
+
 function renderAll() {
   document.getElementById("hdrMonth").textContent = "الشهر: " + (DB.month || "-");
   document.getElementById("inCib").value = DB.cib || ""; document.getElementById("inBm").value = DB.bm || "";
@@ -210,11 +212,55 @@ document.getElementById("btnBaseline").onclick = function() { DB.base = JSON.par
 function closeM() { document.getElementById("empModal").classList.remove("open"); renderAll(); }
 document.getElementById("btnCloseModal").onclick = closeM; document.getElementById("btnSaveModal").onclick = closeM;
 document.getElementById("btnPrintSlip").onclick = function() { var recs = getEmpRecs(currentModalKey); if (!recs.length) return; var g = 0, h = ""; recs.forEach(function(r) { var e = calcEmp(r.emp); g += e.netFinal; h += "<p><b>" + siteLabel(r.site) + ":</b> صافي " + fmt(e.netFinal) + " ج.م</p>"; }); document.getElementById("printZone").innerHTML = "<div style='direction:rtl;padding:20px'><h2>" + recs[0].emp.name + "</h2>" + h + "<h3>الإجمالي: " + fmt(g) + " ج.م</h3></div>"; window.print(); };
+
 document.getElementById("btnExportFinal").onclick = function() {
   if (typeof XLSX === "undefined") { alert("مكتبة الإكسيل غير محملة"); return; }
-  var wb = rawWorkbookB64 ? XLSX.read(rawWorkbookB64, { type: "base64" }) : XLSX.utils.book_new();
+  var wb = rawWorkbookBuf ? XLSX.read(new Uint8Array(rawWorkbookBuf), { type: "array" }) : XLSX.utils.book_new();
+  wb.SheetNames = wb.SheetNames.filter(function(sn) {
+    if (isSystemSheet(sn) && sn.toLowerCase() !== "sum") { delete wb.Sheets[sn]; return false; }
+    return true;
+  });
+  var borderAll = { top: { style: "thin", color: { rgb: "000000" } }, bottom: { style: "thin", color: { rgb: "000000" } }, left: { style: "thin", color: { rgb: "000000" } }, right: { style: "thin", color: { rgb: "000000" } } };
+  var headerStyle = { font: { name: "Tahoma", sz: 11, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "1E3A8A" } }, alignment: { horizontal: "center", vertical: "center" }, border: borderAll };
+  var cellStyle = { font: { name: "Tahoma", sz: 10 }, alignment: { horizontal: "center", vertical: "center" }, border: borderAll };
+  var nameStyle = { font: { name: "Tahoma", sz: 10, bold: true }, alignment: { horizontal: "right", vertical: "center" }, border: borderAll };
+  var totalStyle = { font: { name: "Tahoma", sz: 11, bold: true, color: { rgb: "0F172A" } }, fill: { fgColor: { rgb: "FEF3C7" } }, alignment: { horizontal: "center", vertical: "center" }, border: borderAll };
+
+  Object.keys(DB.sites).forEach(function(sn) {
+    if (isSystemSheet(sn)) return;
+    var valid = DB.sites[sn].filter(function(e) { return String(e.code).trim() !== "13609"; });
+    var ws = wb.Sheets[sn];
+    var orig = ws ? XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }) : [];
+    var headerRows = orig.length >= 8 ? orig.slice(0, 8) : [["م","Code","Name","Role","Salary","Shift","","Bonus","Prize","Eid","Vac","Add","1x","2x","Late","Hrs","Pen","Uni","Ins","Ded","NetB4","Loans","Net"]];
+    var sumBasic = 0, sumBonus = 0, sumAdd = 0, sumDed = 0, sumBefore = 0, sumLoans = 0, sumNet = 0;
+    var body = valid.map(function(e, idx) {
+      calcEmp(e);
+      sumBasic += num(e.basic); sumBonus += num(e.bonus); sumAdd += e.totalAdd; sumDed += e.totalDed;
+      sumBefore += e.netBefore; sumLoans += num(e.loans); sumNet += e.netFinal;
+      return [idx + 1, e.code, e.name, e.role, e.basic, e.shift, "", e.bonus, e.prize, e.eid, e.vac, e.totalAdd, e.d1x, e.d2x, e.late, e.hrs, e.pen, e.uni, e.ins, e.totalDed, e.netBefore, e.loans, e.netFinal];
+    });
+    var totalRow = ["", "", "الإجمالي (" + valid.length + ")", "", sumBasic, "", "", sumBonus, "", "", "", sumAdd, "", "", "", "", "", "", "", sumDed, sumBefore, sumLoans, sumNet];
+    var allRows = headerRows.concat(body).concat([totalRow]);
+    var newWs = XLSX.utils.aoa_to_sheet(allRows);
+    var hRowIdx = headerRows.length - 1, tRowIdx = allRows.length - 1;
+    for (var r = hRowIdx; r <= tRowIdx; r++) {
+      for (var c = 0; c < 23; c++) {
+        var addr = XLSX.utils.encode_cell({ r: r, c: c });
+        if (!newWs[addr]) newWs[addr] = { t: "s", v: "" };
+        if (r === hRowIdx) newWs[addr].s = headerStyle;
+        else if (r === tRowIdx) newWs[addr].s = totalStyle;
+        else newWs[addr].s = (c === 2) ? nameStyle : cellStyle;
+        if (typeof newWs[addr].v === "number" && r > hRowIdx) newWs[addr].z = "#,##0";
+      }
+    }
+    newWs["!cols"] = [{ wch: 5 }, { wch: 10 }, { wch: 32 }, { wch: 14 }, { wch: 11 }, { wch: 7 }, { wch: 4 }, { wch: 10 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 9 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 12 }, { wch: 11 }, { wch: 13 }];
+    newWs["!views"] = [{ rightToLeft: true }];
+    if (ws) wb.Sheets[sn] = newWs; else XLSX.utils.book_append_sheet(wb, newWs, sn);
+  });
+  wb.SheetNames.forEach(function(sn) { if (wb.Sheets[sn]) wb.Sheets[sn]["!views"] = [{ rightToLeft: true }]; });
   XLSX.writeFile(wb, "رواتب_نهائي_" + (DB.month || "الشهر") + ".xlsx");
 };
+
 document.getElementById("excelFile").onchange = function(ev) {
   var files = ev.target.files;
   if (!files || !files.length) return;
@@ -222,18 +268,20 @@ document.getElementById("excelFile").onchange = function(ev) {
   if (typeof XLSX === "undefined") { alert("مكتبة الإكسيل غير محملة!"); return; }
   var rd = new FileReader();
   rd.onload = function(e) {
-    try {
-      var u = new Uint8Array(e.target.result), b = "";
-      for (var i = 0; i < u.length; i++) b += String.fromCharCode(u.item ? u.item(i) : u[i]);
-      rawWorkbookB64 = btoa(b);
-      parseWorkbook(XLSX.read(u, { type: "array" }), f.name);
-      saveDB();
-      renderAll();
-      alert("تم الاستيراد بنجاح!");
-    } catch (err) { alert("خطأ: " + err.message); }
+    setTimeout(function() {
+      try {
+        rawWorkbookBuf = e.target.result;
+        var wb = XLSX.read(new Uint8Array(rawWorkbookBuf), { type: "array" });
+        parseWorkbook(wb, f.name);
+        saveDB();
+        renderAll();
+        alert("تم الاستيراد بنجاح!");
+      } catch (err) { alert("خطأ: " + err.message); }
+    }, 50);
   };
   rd.readAsArrayBuffer(f);
   ev.target.value = "";
 };
 
 loadDB(function() { renderAll(); });
+
