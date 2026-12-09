@@ -1,703 +1,83 @@
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ElNourPayroll - منظومة الرواتب والعهدة</title>
-<script src="libs/xlsx.bundle.js"></script>
-<script src="libs/html2pdf.bundle.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ElNourPayroll</title>
+<script src="xlsx.bundle.js"></script>
 <style>
-:root { --primary: #0f172a; --grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); --emerald: #059669; --coral: #e11d48; --blue: #0284c7; }
-* { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
-html, body { max-width: 100%; overflow-x: hidden; background: #f1f5f9; color: #1e293b; direction: rtl; padding-bottom: 50px; }
-header { background: var(--grad); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.brand { font-weight: 800; font-size: 1.15rem; color: #38bdf8; }
-.month-badge { background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; color: #fde68a; }
-nav { background: #fff; display: flex; flex-wrap: wrap; border-bottom: 2px solid #e2e8f0; padding: 4px 10px; gap: 4px; }
-nav button { background: none; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; color: #64748b; cursor: pointer; font-size: 0.9rem; }
-nav button.active { color: #fff; background: var(--grad); }
-.container { max-width: 1100px; margin: 16px auto; padding: 0 12px; }
-.tab { display: none; } .tab.active { display: block; }
-.card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 14px; border: 1px solid #e2e8f0; }
-.v-stack { display: flex; flex-direction: column; gap: 12px; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.kpi { background: #fff; padding: 14px; border-radius: 12px; border-right: 5px solid var(--blue); box-shadow: 0 3px 10px rgba(0,0,0,0.04); }
-.kpi span { font-size: 0.85rem; color: #64748b; font-weight: 600; }
-.kpi strong { display: block; font-size: 1.3rem; margin-top: 4px; color: #0f172a; }
-label { font-weight: 700; font-size: 0.9rem; color: #334155; display: block; margin-bottom: 4px; }
-select, input { width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 0.95rem; background: #fff; }
-.btn { padding: 10px 15px; border: none; border-radius: 9px; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.btn-gold { background: #d97706; } .btn-green { background: #059669; } .btn-blue { background: #0284c7; }
-.btn-purple { background: #7c3aed; } .btn-red { background: #e11d48; } .btn-dark { background: #0f172a; }
-.btn-outline { background: #fff; color: #334155; border: 1.5px solid #cbd5e1; }
-.btn-outline.active-mode { background: #0f172a; color: #fff; border-color: #0f172a; }
-.modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; justify-content: center; align-items: flex-start; padding: 12px; z-index: 999; overflow-y: auto; overflow-x: hidden; }
-.modal.open { display: flex; }
-.modal-box { background: #f8fafc; width: 100%; max-width: 680px; border-radius: 16px; overflow: hidden; margin: auto; }
-.modal-header { background: var(--grad); color: #fff; padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; }
-.modal-body { padding: 15px; max-height: 75vh; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 14px; }
-.modal-footer { background: #fff; padding: 14px 18px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.site-emp-card { background: #fff; border-radius: 14px; border: 2px solid #cbd5e1; overflow: hidden; }
-.site-emp-head { background: #e0f2fe; color: #0369a1; padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; border-bottom: 1px solid #7dd3fc; }
-.sec-earn { background: #ecfdf5; padding: 12px; border-bottom: 2px dashed #a7f3d0; }
-.sec-earn h4 { color: #059669; margin-bottom: 8px; }
-.sec-ded { background: #fff1f2; padding: 12px; }
-.sec-ded h4 { color: #e11d48; margin-bottom: 8px; }
-.v-field { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
-.v-field input { width: 115px; text-align: center; font-weight: 700; padding: 6px; border-radius: 8px; }
-.site-net-bar { background: #fef3c7; color: #92400e; padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; }
-.cash-row { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
-.cash-row.paid { background: #ecfdf5; border-color: #10b981; }
-.cash-row.selected-pick { background: #eff6ff; border-color: #2563eb; }
-.pick-badge { background: #2563eb; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
-.site-group-header { background: var(--grad); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-top: 10px; display: flex; justify-content: space-between; }
-.pbi-bar-row { margin-bottom: 10px; }
-.pbi-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
-.pbi-bar-track { background: #e2e8f0; height: 14px; border-radius: 7px; overflow: hidden; }
-.pbi-bar-fill { height: 100%; border-radius: 7px; }
-.pbi-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-.pbi-table th { background: #0f172a; color: #fff; padding: 9px 6px; text-align: right; }
-.pbi-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
-.audit-banner { background: var(--grad); color: #fff; padding: 16px; border-radius: 14px; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; text-align: center; }
-@media(max-width:768px) { .desktop-only { display: none !important; } }
-body.is-android .desktop-only { display: none !important; }
-#printZone { display: none; }
-@media print {
-  body > *:not(#printZone) { display: none !important; }
-  #printZone { display: block !important; width: 100%; background: #fff; color: #000; }
-  @page { size: A4 portrait; margin: 8mm; }
-}
+:root{--p:#0f172a;--a:#0284c7;--bg:#f1f5f9;--bd:#cbd5e1;--g:#059669;--r:#e11d48;--am:#d97706}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--p);font-size:15px;padding-bottom:40px}
+header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:100}
+.hrow{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:auto}
+.badge{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:20px;font-size:13px;color:#fde68a;margin-right:8px}
+.btn{border:none;border-radius:10px;padding:10px 15px;font-weight:700;font-size:14px;cursor:pointer;color:#fff}
+.ba{background:var(--am)}.bb{background:var(--a)}.bg{background:var(--g)}.br{background:var(--r)}.bk{background:#334155}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:56px;z-index:90}
+.tab{background:#f1f5f9;border:none;padding:9px 15px;border-radius:10px;font-weight:700;color:#475569;white-space:nowrap}
+.tab.active{background:var(--p);color:#fff}
+.box{max-width:1100px;margin:14px auto;padding:0 14px}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border-radius:14px;padding:15px;border:1px solid var(--bd);margin-bottom:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:12px;padding:12px;border:1px solid var(--bd);border-right:4px solid var(--a)}
+.kpi span{font-size:12px;color:#64748b;display:block;font-weight:700}.kpi strong{font-size:18px;margin-top:3px;display:block}
+label{font-size:13px;font-weight:700;color:#334155;display:block;margin-bottom:5px}
+select,input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--bd);font-size:15px;background:#fff}
+.ecard{background:#fff;border-radius:14px;padding:14px;border:1.5px solid var(--bd);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.tag{padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;background:#e0f2fe;color:#0369a1}
+.mbg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:999;overflow-y:auto;padding:12px}.mbg.open{display:flex}
+.mbox{background:#f8fafc;width:100%;max-width:780px;border-radius:18px;overflow:hidden;margin:auto}
+.mhead{background:var(--p);color:#fff;padding:15px 18px;display:flex;justify-content:space-between;align-items:center}
+.mbody{padding:15px;max-height:74vh;overflow-y:auto}
+.mfoot{background:#fff;padding:14px 18px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.scard{background:#fff;border-radius:14px;border:2px solid #cbd5e1;margin-bottom:14px;overflow:hidden}
+.shead{background:#e0f2fe;color:#0369a1;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between}
+.searn{background:#ecfdf5;padding:12px;border-bottom:2px dashed #a7f3d0}.searn h4{color:#059669;margin-bottom:8px}
+.sded{background:#fff1f2;padding:12px}.sded h4{color:#e11d48;margin-bottom:8px}
+.vf{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)}.vf input{width:115px;text-align:center;font-weight:700;padding:6px}
+.snet{background:#fef3c7;color:#92400e;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between}
+.crow{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.spaid{background:#dcfce7;color:#166534;padding:6px 12px;border-radius:8px;font-weight:800;border:1px solid #86efac}
+.sunpaid{background:#fee2e2;color:#991b1b;padding:6px 12px;border-radius:8px;font-weight:800;border:1px solid #fca5a5}
+#printZone{display:none}@media print{body>*:not(#printZone){display:none!important}#printZone{display:block!important;width:100%;background:#fff}}
 </style>
 </head>
 <body>
-<header>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="brand">ElNourPayroll</span><span class="month-badge" id="lblMonth">الشهر: -</span></div>
-  <div><button class="btn btn-gold" onclick="document.getElementById('fileIn').click()">استيراد Excel</button><input type="file" id="fileIn" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="handleImport(this)" /></div>
-</header>
-.modal-footer { background: #fff; padding: 14px 18px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.site-emp-card { background: #fff; border-radius: 14px; border: 2px solid #cbd5e1; overflow: hidden; }
-.site-emp-head { background: #e0f2fe; color: #0369a1; padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; border-bottom: 1px solid #7dd3fc; }
-.sec-earn { background: #ecfdf5; padding: 12px; border-bottom: 2px dashed #a7f3d0; }
-.sec-earn h4 { color: #059669; margin-bottom: 8px; }
-.sec-ded { background: #fff1f2; padding: 12px; }
-.sec-ded h4 { color: #e11d48; margin-bottom: 8px; }
-.v-field { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
-.v-field input { width: 115px; text-align: center; font-weight: 700; padding: 6px; border-radius: 8px; }
-.site-net-bar { background: #fef3c7; color: #92400e; padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; }
-.cash-row { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
-.cash-row.paid { background: #ecfdf5; border-color: #10b981; }
-.cash-row.selected-pick { background: #eff6ff; border-color: #2563eb; }
-.pick-badge { background: #2563eb; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
-.site-group-header { background: var(--grad); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-top: 10px; display: flex; justify-content: space-between; }
-.pbi-bar-row { margin-bottom: 10px; }
-.pbi-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
-.pbi-bar-track { background: #e2e8f0; height: 14px; border-radius: 7px; overflow: hidden; }
-.pbi-bar-fill { height: 100%; border-radius: 7px; }
-.pbi-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-.pbi-table th { background: #0f172a; color: #fff; padding: 9px 6px; text-align: right; }
-.pbi-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
-.audit-banner { background: var(--grad); color: #fff; padding: 16px; border-radius: 14px; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; text-align: center; }
-@media(max-width:768px) { .desktop-only { display: none !important; } }
-body.is-android .desktop-only { display: none !important; }
-#printZone { display: none; }
-@media print {
-  body > *:not(#printZone) { display: none !important; }
-  #printZone { display: block !important; width: 100%; background: #fff; color: #000; }
-  @page { size: A4 portrait; margin: 8mm; }
-}
-</style>
-</head>
-<body>
-<header>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="brand">ElNourPayroll</span><span class="month-badge" id="lblMonth">الشهر: -</span></div>
-  <div><button class="btn btn-gold" onclick="document.getElementById('fileIn').click()">استيراد Excel</button><input type="file" id="fileIn" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="handleImport(this)" /></div>
-</header>
-<nav>
-  <button class="active" onclick="goTab('tSites',this)">المواقع والرواتب</button>
-  <button onclick="goTab('tCash',this)">القبض النقدي</button>
-  <button onclick="goTab('tCustody',this)">العهدة</button>
-  <button onclick="goTab('tAudit',this)">المتغيرات (<span id="cntBadge">0</span>)</button>
-  <button onclick="goTab('tExport',this)">الإقفال النهائي</button>
-  <button class="desktop-only" id="btnShowTab" onclick="goTab('tShow',this)">المؤشرات (ShowRoom)</button>
-</nav>
-<div class="container">
-  <div id="tSites" class="tab active">
-    <div class="card v-stack">
-      <div class="grid-2">
-        <div><label>تصفية القائمة حسب الموقع:</label><select id="selSite" onchange="renderSite()"></select></div>
-        <div><label>بحث سريع بالاسم أو الكود:</label><input id="txtSearch" placeholder="اكتب للبحث الفوري..." oninput="populateAlphaSelect()" /></div>
-      </div>
-      <div>
-        <label>اختر الموظف من القائمة الأبجدية لفتح بطاقته الشاملة (كافة مواقعه):</label>
-        <select id="selEmpAlpha" onchange="if(this.value!==''){openEmpAllSites(this.value); this.value='';}"></select>
-      </div>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><span>عدد سجلات الموقع</span><strong id="kCount">0</strong></div>
-      <div class="kpi"><span>قبل السلف</span><strong id="kBefore">0</strong></div>
-      <div class="kpi" style="border-color:#d97706"><span>إجمالي السلف</span><strong id="kLoans" style="color:#d97706">0</strong></div>
-      <div class="kpi" style="border-color:#059669;background:#ecfdf5"><span>صافي الموقع</span><strong id="kNet" style="color:#059669">0</strong></div>
-    </div>
-  </div>
-
-  <div id="tCash" class="tab">
-    <div class="kpis">
-      <div class="kpi"><span>المطلوب كاش</span><strong id="cReq">0</strong></div>
-      <div class="kpi" style="border-color:#059669"><span>المنصرف</span><strong id="cPaid" style="color:#059669">0</strong></div>
-      <div class="kpi" style="border-color:#e11d48"><span>المتبقي بالخزينة</span><strong id="cRem" style="color:#e11d48">0</strong></div>
-    </div>
-    <div class="card v-stack">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="btnModeAlpha" class="btn btn-outline active-mode" onclick="setCashMode('alpha')">الكل أبجدياً</button>
-          <button id="btnModeSite" class="btn btn-outline" onclick="setCashMode('site')">بالموقع (أبجدياً)</button>
-        </div>
-        <button id="btnStartBatch" class="btn btn-purple" onclick="startBatchMode()">إنشاء قائمة قبض (كشف توقيع)</button>
-      </div>
-      <input id="txtCashSearch" placeholder="ابحث في القبض النقدي بالاسم أو الكود أو الموقع..." oninput="renderCash()" />
-      <div id="batchBuilderPanel" style="display:none;background:#eff6ff;border:2px solid #3b82f6;border-radius:12px;padding:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-          <strong style="color:#1e3a8a">وضع إعداد قائمة قبض (اضغط على الموظفين بالترتيب المطلوب)</strong>
-          <button class="btn btn-red" style="padding:6px 10px;font-size:0.8rem" onclick="cancelBatchMode()">إلغاء</button>
-        </div>
-        <div class="grid-2" style="margin-bottom:10px">
-          <div><label>اسم الموقع المطبوع في ترويسة الكشف:</label><select id="batchHeaderSite" onchange="renderCash()"></select></div>
-          <div><label>نطاق عرض الأسماء للاختيار:</label><select id="batchFilterScope" onchange="renderCash()"><option value="selected">موظفو الموقع المختار فقط</option><option value="all">موظفو كافة المواقع في الملف</option></select></div>
-        </div>
-        <div style="background:#fff;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <div>المختارون: <strong id="batchCount" style="color:#2563eb">0</strong> | الإجمالي: <strong id="batchTotal" style="color:#059669">0</strong> ج.م</div>
-          <button class="btn btn-green" onclick="finalizeBatchList()">حفظ وإنشاء القائمة (PDF أبيض وأسود)</button>
-        </div>
-      </div>
-    </div>
-    <div id="cashList" class="v-stack"></div>
-  </div>
-
-  <div id="tCustody" class="tab">
-    <div id="custodySummary" class="kpis"></div>
-    <div class="card v-stack">
-      <h3>تسجيل حركة عهدة أو مصروفات أثناء التقبيض</h3>
-      <div class="grid-2">
-        <div><label>نوع الحركة:</label><select id="cusType"><option value="in">استلام عهدة نقدية إضافية (+)</option><option value="out">مصروفات / نثريات من العهدة (-)</option></select></div>
-        <div><label>المبلغ (ج.م):</label><input type="number" id="cusAmount" placeholder="أدخل المبلغ..." /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>المصدر / البيان:</label><input type="text" id="cusNote" placeholder="مثلاً: دفعة عهدة إضافية / انتقالات..." /></div>
-        <div style="display:flex;align-items:flex-end"><button class="btn btn-green" style="width:100%" onclick="addCustodyTx()">إضافة الحركة وتحديث الرصيد</button></div>
-      </div>
-    </div>
-    <div class="card"><h4 style="margin-bottom:10px">سجل حركات العهدة المضافة</h4><div id="custodyTxList" class="v-stack"></div></div>
-  </div>
-
-  <div id="tAudit" class="tab">
-    <div class="audit-banner">
-      <div><small>عدد التعديلات</small><div id="aOps" style="font-size:1.3rem;font-weight:800;color:#fbbf24">0 عملية</div></div>
-      <div><small>الأثر المالي الصافي</small><div id="aDiff" style="font-size:1.3rem;font-weight:800">0 ج.م</div></div>
-      <button class="btn btn-gold" onclick="setBaseline()">تثبيت القيم الحالية كنقطة صفر</button>
-    </div>
-    <div id="auditList" class="v-stack"></div>
-  </div>
-  <div id="tExport" class="tab">
-    <div class="card v-stack" style="text-align:center;padding:28px 16px">
-      <h3>إقفال الشهر وتصدير ملف الإكسيل النهائي النظيف والمنسق</h3>
-      <p style="color:#64748b">تحديث أرقام الملف الأصلي مع الحفاظ على الترويسة والتنسيق والحدود واتجاه الورقة (RTL)، وحذف شيتات النظام، واستبعاد الكود (13609).</p>
-      <div><button class="btn btn-dark" style="padding:14px 24px" onclick="exportFinalClean()">تصدير النسخة النهائية المنسقة (.xlsx)</button></div>
-    </div>
-  </div>
-
-  <div id="tShow" class="tab desktop-only"><div id="showBox" class="v-stack"></div></div>
+<header><div class="hrow"><div><b>ElNourPayroll</b><span class="badge" id="hdrMonth">الشهر: -</span></div><label class="btn ba" style="margin:0">استيراد Excel<input type="file" id="excelFile" accept=".xlsx,.xls" style="display:none"></label></div></header>
+<div class="tabs">
+  <button class="tab active" data-tab="sites">المواقع والرواتب</button>
+  <button class="tab" data-tab="cash">القبض النقدي</button>
+  <button class="tab" data-tab="custody">العهدة</button>
+  <button class="tab" data-tab="audit">المتغيرات (<span id="cntBadge">0</span>)</button>
+  <button class="tab" data-tab="export">الإقفال النهائي</button>
 </div>
-
-<div id="cardModal" class="modal">
-  <div class="modal-box">
-    <div class="modal-header"><div><h3 id="mTitle"></h3><small id="mSub" style="color:#bae6fd"></small></div><button class="btn btn-red" style="padding:6px 12px" onclick="closeCard()">X</button></div>
-    <div class="modal-body" id="modalSitesContainer"></div>
-    <div class="modal-footer">
-      <div style="font-weight:800">إجمالي الصافي (كل المواقع): <span id="mGrandNet" style="color:#059669;font-size:1.25rem">0</span> ج.م</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-blue" onclick="openPdfChoiceModal()">تصدير PDF مفردات</button>
-        <button class="btn btn-green" onclick="saveAllEmpSites()">حفظ التعديلات</button>
-      </div>
-    </div>
+<div class="box">
+  <div id="tab-sites" class="panel active">
+    <div class="card"><div class="g2"><div><label>الموقع:</label><select id="siteSelect"><option value="__ALL__">-- كافة المواقع (0) --</option></select></div><div><label>بحث سريع:</label><input type="text" id="searchInput" placeholder="الاسم أو الكود..."></div></div><div style="margin-top:12px"><label>القائمة الأبجدية الشاملة للموظفين:</label><select id="alphaEmpSelect"><option value="">-- اختر موظفاً (0) --</option></select></div></div>
+    <div class="kpis"><div class="kpi"><span>السجلات</span><strong id="kCount">0</strong></div><div class="kpi"><span>قبل السلف</span><strong id="kBefore">0</strong></div><div class="kpi"><span>السلف</span><strong id="kLoans">0</strong></div><div class="kpi"><span>الصافي</span><strong id="kNet">0</strong></div></div>
+    <div id="empList"></div>
   </div>
-</div>
-
-<div id="pdfChoiceModal" class="modal">
-  <div class="modal-box" style="max-width:400px">
-    <div class="modal-header"><h3>اختر تنسيق ملف PDF</h3><button class="btn btn-red" style="padding:4px 10px" onclick="document.getElementById('pdfChoiceModal').classList.remove('open')">X</button></div>
-    <div class="modal-body" style="text-align:center">
-      <button class="btn btn-purple" style="width:100%;padding:12px" onclick="printEmpSlip('color')">نسخة بالألوان المبهجة</button>
-      <button class="btn btn-dark" style="width:100%;padding:12px" onclick="printEmpSlip('bw')">نسخة أبيض وأسود (للطباعة)</button>
-    </div>
+  <div id="tab-cash" class="panel">
+    <div class="card"><div class="g2"><div><label>الموقع:</label><select id="cashSiteSelect"><option value="__ALL__">-- كافة المواقع --</option></select></div><div><label>الحالة:</label><select id="cashFilter"><option value="ALL">الكل</option><option value="UNPAID">لم يقبض</option><option value="PAID">تم القبض</option></select></div></div><div style="margin-top:10px"><input type="text" id="cashSearch" placeholder="بحث..."></div></div>
+    <div class="kpis" id="cashKpis"></div><div id="cashList"></div>
   </div>
+  <div id="tab-custody" class="panel">
+    <div class="card"><div class="g2"><div><label>تحويل CIB:</label><input type="number" id="inCib"></div><div><label>تحويل BM:</label><input type="number" id="inBm"></div></div></div>
+    <div class="card"><div class="g2"><div><label>النوع:</label><select id="cusType"><option value="in">إضافة (+)</option><option value="out">مصروف (-)</option></select></div><div><label>المبلغ:</label><input type="number" id="cusAmount"></div></div><div style="margin-top:10px"><label>البيان:</label><input type="text" id="cusNote"></div><button class="btn bb" id="btnAddCus" style="margin-top:10px;width:100%">إضافة</button></div>
+    <div class="kpis" id="custodySummary"></div><div class="card"><div id="custodyTxList"></div></div>
+  </div>
+  <div id="tab-audit" class="panel">
+    <div class="card"><button class="btn bk" id="btnBaseline">تثبيت نقطة صفر</button></div>
+    <div class="kpis"><div class="kpi"><span>التعديلات</span><strong id="aOps">0</strong></div><div class="kpi"><span>الفرق</span><strong id="aDiff">0</strong></div></div>
+    <div id="auditList"></div>
+  </div>
+  <div id="tab-export" class="panel"><div class="card"><button class="btn bg" id="btnExportFinal" style="width:100%;padding:14px">تصدير شيت الرواتب النهائي (Excel)</button></div></div>
 </div>
+<div class="mbg" id="empModal"><div class="mbox"><div class="mhead"><div><h3 id="mTitle">الموظف</h3><small id="mSub"></small></div><button class="btn br" id="btnCloseModal">X</button></div><div class="mbody" id="mBody"></div><div class="mfoot"><div>الإجمالي: <b id="mGrandNet">0</b> ج.م</div><div style="display:flex;gap:8px"><button class="btn bb" id="btnPrintSlip">طباعة / PDF</button><button class="btn bg" id="btnSaveModal">حفظ</button></div></div></div></div>
 <div id="printZone"></div>
-
-<script>
-var IS_ANDROID = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /Android/i.test(navigator.userAgent);
-if (IS_ANDROID) { document.body.classList.add("is-android"); }
-
-var DB = JSON.parse(localStorage.getItem("PAYROLL_V2_DB") || '{"month":"","sites":{},"base":null,"cash":{},"cib":0,"bm":0,"custodyTx":[]}');
-if (!DB.custodyTx) DB.custodyTx = [];
-var rawWorkbookB64 = localStorage.getItem("PAYROLL_RAW_WB") || "";
-var cashDisplayMode = "alpha", isBatchMode = false, batchSelectedKeys = [], activeEmpRecords = [];
-var SYSTEM_SHEETS = new Set(["settings","dashboard","كنترول","sum","abc","sign","cashpay","custody","banks","edb","loans","showroom","payslip","review","المتغيرات","sys_audit_baseline"]);
-
-var SITE_NAMES_AR = {
-  "SE": "سيشل", "G": "فندق جى", "ST": "ستيلا", "AG": "اجورا",
-  "PL": "بلايا", "PLC": "نادى بلايا", "PLM": "مول بلايا", "TM": "مجمع تحيا مصر"
-};
-function siteLabel(sn) {
-  var k = String(sn || "").trim().toUpperCase();
-  return SITE_NAMES_AR[k] || sn;
-}
-function isSystemSheet(n) { var l = String(n || "").trim().toLowerCase(); return SYSTEM_SHEETS.has(l) || l.indexOf("sys_") === 0 || l.indexOf("audit") !== -1; }
-function saveDB() { localStorage.setItem("PAYROLL_V2_DB", JSON.stringify(DB)); }
-function fmt(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
-
-function calcEmp(e) {
-  var d = (Number(e.basic) || 0) / 30;
-  var add = (Number(e.bonus) || 0) + ((Number(e.prize) || 0) * d) + ((Number(e.eid) || 0) * d * 2) + ((Number(e.vac) || 0) * d);
-  var ded = ((Number(e.d1x) || 0) * d) + ((Number(e.d2x) || 0) * d * 2) + (((Number(e.hrs) || 0) / 12) * d) + (Number(e.late) || 0) + (Number(e.pen) || 0) + (Number(e.uni) || 0) + (Number(e.ins) || 0);
-  e.totalAdd = Math.round(add); e.totalDed = Math.round(ded);
-  e.netBefore = Math.round((Number(e.basic) || 0) + add - ded);
-  e.netFinal = Math.round(e.netBefore - (Number(e.loans) || 0));
-  return e;
-}
-
-function goTab(id, btn) {
-  document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
-  document.querySelectorAll("nav button").forEach(function(b) { b.classList.remove("active"); });
-  document.getElementById(id).classList.add("active"); btn.classList.add("active");
-  if (id === "tShow" && !IS_ANDROID) renderShowRoom();
-}
-
-function arrayBufferToBase64(buf) {
-  var bin = "", bytes = new Uint8Array(buf);
-  for (var i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
-  return window.btoa(bin);
-}
-
-async function saveAndShareFile(base64Data, fileName, mimeType) {
-  try {
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-      var Filesystem = window.Capacitor.Plugins.Filesystem;
-      var Share = window.Capacitor.Plugins.Share;
-      var res = await Filesystem.writeFile({ path: fileName, data: base64Data, directory: "CACHE" });
-      if (Share) { await Share.share({ title: fileName, url: res.uri, dialogTitle: "مشاركة أو حفظ الملف" }); }
-      else { alert("تم حفظ الملف بنجاح: " + fileName); }
-    } else {
-      var link = document.createElement("a");
-      link.href = "data:" + mimeType + ";base64," + base64Data;
-      link.download = fileName; document.body.appendChild(link); link.click(); document.body.removeChild(link);
-    }
-  } catch (e) { alert("حدث خطأ أثناء حفظ/مشاركة الملف: " + e.message); }
-}
-async function generateAndOutputPdf(htmlContent, fileName) {
-  var pz = document.getElementById("printZone");
-  pz.innerHTML = htmlContent;
-  if (typeof html2pdf !== "undefined" && IS_ANDROID) {
-    pz.style.display = "block";
-    var opt = {
-      margin: 6, filename: fileName,
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-    };
-    try {
-      var pdfDataUri = await html2pdf().set(opt).from(pz).outputPdf("datauristring");
-      pz.style.display = "none";
-      var b64 = pdfDataUri.split(",")[1];
-      await saveAndShareFile(b64, fileName, "application/pdf");
-    } catch (err) {
-      pz.style.display = "none";
-      alert("خطأ في توليد PDF: " + err.message);
-    }
-  } else {
-    window.print();
-  }
-}
-
-async function handleImport(inp) {
-  if (!inp.files || !inp.files.length) return;
-  try {
-    var buf = await inp.files[0].arrayBuffer();
-    try { rawWorkbookB64 = arrayBufferToBase64(buf); localStorage.setItem("PAYROLL_RAW_WB", rawWorkbookB64); } catch (e) {}
-    var wb = XLSX.read(buf, { type: "array" });
-    var skip = new Set(SYSTEM_SHEETS);
-    if (wb.Sheets["settings"]) {
-      for (var r = 30; r <= 60; r++) if (wb.Sheets["settings"]["A" + r] && wb.Sheets["settings"]["A" + r].v) skip.add(String(wb.Sheets["settings"]["A" + r].v).trim().toLowerCase());
-    }
-    var bMap = new Map();
-    if (wb.Sheets["banks"]) {
-      XLSX.utils.sheet_to_json(wb.Sheets["banks"], { header: 1 }).forEach(function(row) { if (row[0]) bMap.set(String(row[0]).trim(), { b: String(row[4] || ""), acc: String(row[2] || "") }); });
-    }
-    if (wb.Sheets["Custody"]) {
-      DB.cib = Number(wb.Sheets["Custody"]["B3"] ? wb.Sheets["Custody"]["B3"].v : 0) || 0;
-      DB.bm = Number(wb.Sheets["Custody"]["B4"] ? wb.Sheets["Custody"]["B4"].v : 0) || 0;
-    }
-    DB.sites = {}; DB.cash = {}; DB.custodyTx = [];
-    DB.month = (wb.Sheets["SUM"] && wb.Sheets["SUM"]["C1"]) ? String(wb.Sheets["SUM"]["C1"].v) : "الشهر الحالي";
-    wb.SheetNames.forEach(function(sn) {
-      if (isSystemSheet(sn) || skip.has(sn.trim().toLowerCase())) return;
-      var rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: "" });
-      var list = [];
-      for (var i = 8; i < rows.length; i++) {
-        var row = rows[i], code = String(row[1] || "").trim(), name = String(row[2] || "").trim();
-        if (!name || name.indexOf("اجمال") !== -1 || name.indexOf("إجمال") !== -1) continue;
-        var bi = bMap.get(code) || { b: "", acc: "" };
-        list.push(calcEmp({ rowIdx: i, code: code, name: name, role: String(row[3] || ""), basic: Number(row[4]) || 0, shift: String(row[5] || "D"), bonus: Number(row[7]) || 0, prize: Number(row[8]) || 0, eid: Number(row[9]) || 0, vac: Number(row[10]) || 0, d1x: Number(row[12]) || 0, d2x: Number(row[13]) || 0, late: Number(row[14]) || 0, hrs: Number(row[15]) || 0, pen: Number(row[16]) || 0, uni: Number(row[17]) || 0, ins: Number(row[18]) || 0, loans: Number(row[21]) || 0, bank: bi.b, acc: bi.acc }));
-      }
-      if (list.length > 0) DB.sites[sn] = list;
-    });
-    DB.base = JSON.parse(JSON.stringify(DB.sites));
-    saveDB(); initUI();
-    alert("تم تحميل " + Object.keys(DB.sites).length + " موقع بنجاح وتصفير عداد المتغيرات!");
-  } catch (err) { alert("خطأ: " + err.message); }
-}
-function initUI() {
-  document.getElementById("lblMonth").textContent = "الشهر: " + (DB.month || "-");
-  var sel = document.getElementById("selSite"), cur = sel.value;
-  var names = Object.keys(DB.sites).filter(function(s) { return !isSystemSheet(s); });
-  sel.innerHTML = '<option value="__ALL__">-- كافة المواقع (' + names.length + ') --</option>';
-  names.forEach(function(s) { var o = document.createElement("option"); o.value = s; o.textContent = siteLabel(s); sel.appendChild(o); });
-  if (cur && (cur === "__ALL__" || names.indexOf(cur) !== -1)) sel.value = cur;
-  renderSite(); renderCash(); renderAudit(); renderCustody();
-  if (!IS_ANDROID) renderShowRoom();
-}
-
-function renderSite() {
-  var sn = document.getElementById("selSite").value, sb = 0, sl = 0, snNet = 0, cnt = 0;
-  Object.keys(DB.sites).forEach(function(s) {
-    if (isSystemSheet(s) || (sn !== "__ALL__" && s !== sn)) return;
-    DB.sites[s].forEach(function(e) { calcEmp(e); cnt++; sb += e.netBefore; sl += e.loans; snNet += e.netFinal; });
-  });
-  document.getElementById("kCount").textContent = cnt; document.getElementById("kBefore").textContent = fmt(sb);
-  document.getElementById("kLoans").textContent = fmt(sl); document.getElementById("kNet").textContent = fmt(snNet);
-  populateAlphaSelect();
-}
-
-function populateAlphaSelect() {
-  var sn = document.getElementById("selSite").value, q = document.getElementById("txtSearch").value.trim().toLowerCase(), u = new Map();
-  Object.keys(DB.sites).forEach(function(s) {
-    if (isSystemSheet(s) || (sn !== "__ALL__" && s !== sn)) return;
-    DB.sites[s].forEach(function(e) {
-      if (q && e.name.toLowerCase().indexOf(q) === -1 && e.code.indexOf(q) === -1) return;
-      var k = e.code || e.name;
-      if (!u.has(k)) u.set(k, { key: k, name: e.name, code: e.code, cnt: 1 }); else u.get(k).cnt++;
-    });
-  });
-  var sorted = Array.from(u.values()).sort(function(a, b) { return a.name.localeCompare(b.name, "ar"); });
-  var alpha = document.getElementById("selEmpAlpha");
-  alpha.innerHTML = '<option value="">-- اختر موظفاً (' + sorted.length + ') مرتب أبجدياً --</option>';
-  sorted.forEach(function(x) { var o = document.createElement("option"); o.value = x.key; o.textContent = x.name + " (#" + x.code + ")" + (x.cnt > 1 ? " [" + x.cnt + " مواقع]" : ""); alpha.appendChild(o); });
-}
-
-function toggleSiteSec(rIdx, secType) {
-  var targetId = "sec_" + rIdx + "_" + secType;
-  var targetEl = document.getElementById(targetId);
-  var wasOpen = (targetEl && targetEl.style.display === "block");
-  document.querySelectorAll(".acc-panel").forEach(function(p) { p.style.display = "none"; });
-  if (!wasOpen && targetEl) { targetEl.style.display = "block"; }
-}
-function openEmpAllSites(empKey) {
-  activeEmpRecords = [];
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (isSystemSheet(sn)) return;
-    DB.sites[sn].forEach(function(e, idx) {
-      if ((e.code || e.name) === empKey) { calcEmp(e); activeEmpRecords.push({ site: sn, idx: idx, data: e }); }
-    });
-  });
-  if (!activeEmpRecords.length) return;
-  var first = activeEmpRecords[0].data;
-  document.getElementById("mTitle").textContent = first.name;
-  document.getElementById("mSub").textContent = "كود: " + first.code + " | المواقع: " + activeEmpRecords.length;
-  var box = document.getElementById("modalSitesContainer"); box.innerHTML = "";
-  activeEmpRecords.forEach(function(rec, rIdx) {
-    var e = rec.data, card = document.createElement("div"); card.className = "site-emp-card";
-    var h = '<div class="site-emp-head"><span>موقع: ' + siteLabel(rec.site) + ' (' + e.role + ')</span><span>وردية: ' + e.shift + '</span></div>';
-    h += '<div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fff">';
-    h += '<button type="button" class="btn" style="width:100%;justify-content:space-between;background:#ecfdf5;color:#059669;border:1.5px solid #a7f3d0" onclick="toggleSiteSec(' + rIdx + ',\'earn\')"><span>أولاً: الاستحقاقات (اضغط للفتح/الإغلاق)</span><span id="lblEarn_' + rIdx + '">' + fmt((Number(e.basic)||0) + e.totalAdd) + ' ج.م</span></button>';
-    h += '<div id="sec_' + rIdx + '_earn" class="sec-earn acc-panel" style="display:none;border-radius:10px">';
-    h += '<div class="v-field"><span>الراتب الأساسي</span><input type="number" data-r="' + rIdx + '" data-f="basic" value="' + e.basic + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>مكافآت (مبلغ)</span><input type="number" data-r="' + rIdx + '" data-f="bonus" value="' + e.bonus + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>جوائز (أيام)</span><input type="number" step="0.5" data-r="' + rIdx + '" data-f="prize" value="' + e.prize + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>عيدية (أيام x2)</span><input type="number" step="0.5" data-r="' + rIdx + '" data-f="eid" value="' + e.eid + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>بدل راحات (أيام)</span><input type="number" step="0.5" data-r="' + rIdx + '" data-f="vac" value="' + e.vac + '" oninput="liveCalcAllSites()"></div></div>';
-    h += '<button type="button" class="btn" style="width:100%;justify-content:space-between;background:#fff1f2;color:#e11d48;border:1.5px solid #fecdd3" onclick="toggleSiteSec(' + rIdx + ',\'ded\')"><span>ثانياً: الاستقطاعات والسلف (اضغط للفتح/الإغلاق)</span><span id="lblDed_' + rIdx + '">' + fmt(e.totalDed + (Number(e.loans)||0)) + ' ج.م</span></button>';
-    h += '<div id="sec_' + rIdx + '_ded" class="sec-ded acc-panel" style="display:none;border-radius:10px">';
-    h += '<div class="v-field"><span>غياب 1x (أيام)</span><input type="number" step="0.5" data-r="' + rIdx + '" data-f="d1x" value="' + e.d1x + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>غياب 2x (أيام)</span><input type="number" step="0.5" data-r="' + rIdx + '" data-f="d2x" value="' + e.d2x + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>ساعات (على 12)</span><input type="number" step="0.5" data-r="' + rIdx + '" data-f="hrs" value="' + e.hrs + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>تأخير (مبلغ)</span><input type="number" data-r="' + rIdx + '" data-f="late" value="' + e.late + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>جزاءات (مبلغ)</span><input type="number" data-r="' + rIdx + '" data-f="pen" value="' + e.pen + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>زي رسمي</span><input type="number" data-r="' + rIdx + '" data-f="uni" value="' + e.uni + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>تأمينات اجتماعية</span><input type="number" data-r="' + rIdx + '" data-f="ins" value="' + e.ins + '" oninput="liveCalcAllSites()"></div>';
-    h += '<div class="v-field"><span>إجمالي السلف</span><input type="number" data-r="' + rIdx + '" data-f="loans" value="' + e.loans + '" oninput="liveCalcAllSites()"></div></div></div>';
-    h += '<div class="site-net-bar"><span>صافي موقع (' + siteLabel(rec.site) + '):</span><span id="siteNet_' + rIdx + '">' + fmt(e.netFinal) + ' ج.م</span></div>';
-    card.innerHTML = h; box.appendChild(card);
-  });
-  liveCalcAllSites(); document.getElementById("cardModal").classList.add("open");
-}
-
-function liveCalcAllSites() {
-  var grand = 0;
-  activeEmpRecords.forEach(function(rec, rIdx) {
-    var t = Object.assign({}, rec.data);
-    document.querySelectorAll('#modalSitesContainer input[data-r="' + rIdx + '"]').forEach(function(inp) { t[inp.getAttribute("data-f")] = Number(inp.value) || 0; });
-    calcEmp(t); grand += t.netFinal;
-    var lblE = document.getElementById("lblEarn_" + rIdx); if (lblE) lblE.textContent = fmt((Number(t.basic)||0) + t.totalAdd) + " ج.م";
-    var lblD = document.getElementById("lblDed_" + rIdx); if (lblD) lblD.textContent = fmt(t.totalDed + (Number(t.loans)||0)) + " ج.م";
-    var lblN = document.getElementById("siteNet_" + rIdx); if (lblN) lblN.textContent = fmt(t.netFinal) + " ج.م";
-  });
-  document.getElementById("mGrandNet").textContent = fmt(grand);
-}
-function saveAllEmpSites() {
-  activeEmpRecords.forEach(function(rec, rIdx) {
-    var e = DB.sites[rec.site][rec.idx];
-    document.querySelectorAll('#modalSitesContainer input[data-r="' + rIdx + '"]').forEach(function(inp) { e[inp.getAttribute("data-f")] = Number(inp.value) || 0; });
-    calcEmp(e);
-  });
-  saveDB(); closeCard(); initUI();
-}
-function closeCard() { document.getElementById("cardModal").classList.remove("open"); }
-function openPdfChoiceModal() { document.getElementById("pdfChoiceModal").classList.add("open"); }
-
-function printEmpSlip(theme) {
-  document.getElementById("pdfChoiceModal").classList.remove("open");
-  if (!activeEmpRecords.length) return;
-  var c = (theme === "color"), first = activeEmpRecords[0].data, tot = 0;
-  var ex = "-webkit-print-color-adjust:exact;print-color-adjust:exact;";
-  function row(l, v, b) {
-    var st = b ? "font-weight:bold;border-top:1.5px solid #94a3b8;padding-top:5px;margin-top:4px;" : "border-bottom:1px solid rgba(0,0,0,0.08);";
-    return '<div style="display:flex;justify-content:space-between;padding:4px 2px;font-size:13px;' + st + '"><span>' + l + '</span><b>' + v + '</b></div>';
-  }
-  var h = '<div style="direction:rtl;font-family:Tahoma,Arial,sans-serif;padding:8px;color:#0f172a;' + ex + '"><div style="text-align:center;padding:12px;border-radius:10px;margin-bottom:12px;' + (c ? 'background:#1e3a8a;color:#fff;' : 'border:2px solid #000;') + ex + '"><div style="font-size:18px;font-weight:bold">مفردات مرتب تفصيلية - ' + DB.month + '</div><div style="font-size:14px;margin-top:4px">الاسم: <b>' + first.name + '</b> | الكود: <b>' + first.code + '</b></div></div>';
-  activeEmpRecords.forEach(function(rec, rIdx) {
-    var t = Object.assign({}, rec.data);
-    document.querySelectorAll('#modalSitesContainer input[data-r="' + rIdx + '"]').forEach(function(inp) { t[inp.getAttribute("data-f")] = Number(inp.value) || 0; });
-    calcEmp(t); tot += t.netFinal; var dv = (Number(t.basic) || 0) / 30;
-    h += '<div style="border:' + (c ? '2px solid #0284c7' : '1.5px solid #000') + ';border-radius:10px;margin-bottom:12px;overflow:hidden;page-break-inside:avoid;' + ex + '">';
-    h += '<div style="padding:8px 12px;font-weight:bold;display:flex;justify-content:space-between;' + (c ? 'background:#bae6fd;color:#0369a1;' : 'background:#eee;border-bottom:1px solid #000;') + ex + '"><span>موقع: ' + siteLabel(rec.site) + ' (' + t.role + ')</span><span>الوردية: ' + t.shift + '</span></div>';
-    h += '<div style="padding:10px 14px;' + (c ? 'background:#ecfdf5;border-bottom:1.5px dashed #059669;' : 'border-bottom:1.5px dashed #000;') + ex + '"><div style="font-weight:bold;margin-bottom:5px;' + (c ? 'color:#059669;' : '') + '">أولاً: الاستحقاقات</div>';
-    h += row("الراتب الأساسي", fmt(t.basic) + " ج.م") + row("المكافآت (مبلغ)", fmt(t.bonus) + " ج.م") + row("الجوائز (" + t.prize + " يوم)", fmt(t.prize * dv) + " ج.م") + row("العيدية (" + t.eid + " يوم × 2)", fmt(t.eid * dv * 2) + " ج.م") + row("بدل الراحات (" + t.vac + " يوم)", fmt(t.vac * dv) + " ج.م") + row("إجمالي الإضافي", fmt(t.totalAdd) + " ج.م", true) + '</div>';
-    h += '<div style="padding:10px 14px;' + (c ? 'background:#fff1f2;' : '') + ex + '"><div style="font-weight:bold;margin-bottom:5px;' + (c ? 'color:#e11d48;' : '') + '">ثانياً: الاستقطاعات والسلف</div>';
-    h += row("غياب 1x (" + t.d1x + " يوم)", fmt(t.d1x * dv) + " ج.م") + row("غياب 2x (" + t.d2x + " يوم × 2)", fmt(t.d2x * dv * 2) + " ج.م") + row("ساعات (" + t.hrs + " ÷ 12)", fmt((t.hrs / 12) * dv) + " ج.م") + row("تأخير (مبلغ)", fmt(t.late) + " ج.م") + row("جزاءات (مبلغ)", fmt(t.pen) + " ج.م") + row("زي رسمي", fmt(t.uni) + " ج.م") + row("تأمينات اجتماعية", fmt(t.ins) + " ج.م") + row("إجمالي السلف", fmt(t.loans) + " ج.م", true) + '</div>';
-    h += '<div style="padding:9px 14px;font-weight:bold;display:flex;justify-content:space-between;' + (c ? 'background:#fef3c7;color:#92400e;border-top:1.5px solid #f59e0b;' : 'background:#f5f5f5;border-top:1px solid #000;') + ex + '"><span>صافي موقع (' + siteLabel(rec.site) + '):</span><span>' + fmt(t.netFinal) + ' ج.م</span></div></div>';
-  });
-  h += '<div style="padding:12px;text-align:center;font-weight:bold;font-size:16px;border-radius:8px;' + (c ? 'background:#059669;color:#fff;' : 'border:2px solid #000;') + ex + '">إجمالي صافي القبض المستحق: ' + fmt(tot) + ' ج.م</div></div>';
-  generateAndOutputPdf(h, "مفردات_" + first.name + "_" + DB.month + ".pdf");
-}
-function setCashMode(m) {
-  cashDisplayMode = m;
-  document.getElementById("btnModeAlpha").classList.toggle("active-mode", m === "alpha");
-  document.getElementById("btnModeSite").classList.toggle("active-mode", m === "site");
-  renderCash();
-}
-
-function startBatchMode() {
-  isBatchMode = true; batchSelectedKeys = [];
-  var sel = document.getElementById("batchHeaderSite"); sel.innerHTML = "";
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (!isSystemSheet(sn)) { var o = document.createElement("option"); o.value = sn; o.textContent = siteLabel(sn); sel.appendChild(o); }
-  });
-  document.getElementById("batchBuilderPanel").style.display = "block";
-  updateBatchStats(); renderCash();
-}
-function cancelBatchMode() { isBatchMode = false; batchSelectedKeys = []; document.getElementById("batchBuilderPanel").style.display = "none"; renderCash(); }
-function updateBatchStats() {
-  var tot = 0;
-  batchSelectedKeys.forEach(function(k) { var p = k.split("|"), e = DB.sites[p[0]] && DB.sites[p[0]][Number(p[2])]; if (e) tot += e.netFinal; });
-  document.getElementById("batchCount").textContent = batchSelectedKeys.length;
-  document.getElementById("batchTotal").textContent = fmt(tot);
-}
-
-function renderCash() {
-  var req = 0, paid = 0, q = (document.getElementById("txtCashSearch").value || "").trim().toLowerCase(), box = document.getElementById("cashList");
-  box.innerHTML = ""; var items = [];
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (isSystemSheet(sn)) return;
-    DB.sites[sn].forEach(function(e, i) {
-      calcEmp(e); var b = String(e.bank || "").toUpperCase();
-      if (b.indexOf("CIB") !== -1 || b.indexOf("BM") !== -1 || e.netFinal <= 0) return;
-      var k = sn + "|" + e.code + "|" + i, st = DB.cash[k] || "لم يقبض";
-      req += e.netFinal; if (st === "تم القبض") paid += e.netFinal;
-      if (q && e.name.toLowerCase().indexOf(q) === -1 && e.code.indexOf(q) === -1 && sn.toLowerCase().indexOf(q) === -1 && siteLabel(sn).indexOf(q) === -1) return;
-      if (isBatchMode && document.getElementById("batchFilterScope").value === "selected" && sn !== document.getElementById("batchHeaderSite").value && batchSelectedKeys.indexOf(k) === -1) return;
-      items.push({ site: sn, emp: e, idx: i, key: k, status: st });
-    });
-  });
-  document.getElementById("cReq").textContent = fmt(req); document.getElementById("cPaid").textContent = fmt(paid); document.getElementById("cRem").textContent = fmt(req - paid);
-
-  function makeRow(it) {
-    var ord = batchSelectedKeys.indexOf(it.key), div = document.createElement("div");
-    div.className = "cash-row" + (it.status === "تم القبض" ? " paid" : "") + (ord !== -1 ? " selected-pick" : "");
-    div.innerHTML = '<div style="display:flex;align-items:center;gap:8px">' + (isBatchMode && ord !== -1 ? '<span class="pick-badge">' + (ord + 1) + '</span>' : '') + '<div><b>' + it.emp.name + '</b> <small>(#' + it.emp.code + ' - ' + siteLabel(it.site) + ')</small></div></div>' +
-      '<div style="text-align:left"><b>' + fmt(it.emp.netFinal) + ' ج.م</b><br><small style="color:' + (it.status === "تم القبض" ? "#059669" : "#d97706") + '">' + it.status + '</small></div>';
-    div.onclick = function() {
-      if (isBatchMode) {
-        var pos = batchSelectedKeys.indexOf(it.key);
-        if (pos === -1) batchSelectedKeys.push(it.key); else batchSelectedKeys.splice(pos, 1);
-        updateBatchStats(); renderCash();
-      } else { DB.cash[it.key] = (DB.cash[it.key] === "تم القبض" ? "لم يقبض" : "تم القبض"); saveDB(); renderCash(); }
-    };
-    return div;
-  }
-
-  if (cashDisplayMode === "alpha") {
-    items.sort(function(a, b) { return a.emp.name.localeCompare(b.emp.name, "ar"); }).forEach(function(it) { box.appendChild(makeRow(it)); });
-  } else {
-    var grp = {}; items.forEach(function(it) { if (!grp[it.site]) grp[it.site] = []; grp[it.site].push(it); });
-    Object.keys(grp).forEach(function(sn) {
-      var gh = document.createElement("div"); gh.className = "site-group-header"; gh.innerHTML = '<span>موقع: ' + siteLabel(sn) + '</span><span>' + grp[sn].length + ' فرد</span>'; box.appendChild(gh);
-      grp[sn].sort(function(a, b) { return a.emp.name.localeCompare(b.emp.name, "ar"); }).forEach(function(it) { box.appendChild(makeRow(it)); });
-    });
-  }
-}
-
-function finalizeBatchList() {
-  if (!batchSelectedKeys.length) { alert("اختر موظفاً واحداً على الأقل."); return; }
-  var sh = siteLabel(document.getElementById("batchHeaderSite").value), rows = "", tot = 0;
-  batchSelectedKeys.forEach(function(k, idx) {
-    var p = k.split("|"), e = DB.sites[p[0]] && DB.sites[p[0]][Number(p[2])]; if (!e) return;
-    DB.cash[k] = "تم القبض"; tot += e.netFinal;
-    rows += '<tr><td style="border:1px solid #000;padding:4px;text-align:center">' + (idx + 1) + '</td><td style="border:1px solid #000;padding:4px"><b>' + e.name + '</b></td><td style="border:1px solid #000;padding:4px;text-align:center"><b>' + fmt(e.netFinal) + '</b></td><td style="border:1px solid #000;padding:4px;width:32%"></td></tr>';
-  });
-  saveDB();
-  var fs = batchSelectedKeys.length > 25 ? "10px" : "12.5px";
-  var pdf = '<div style="direction:rtl;font-family:Tahoma;background:#fff;color:#000;width:100%;max-height:275mm;overflow:hidden"><div style="text-align:center;border:2px solid #000;padding:6px;margin-bottom:6px"><div style="font-size:17px;font-weight:bold">رواتب</div><div style="font-size:15px;font-weight:bold">الموقع: ' + sh + '</div><div style="font-size:13px">الشهر: ' + DB.month + '</div></div><table style="width:100%;border-collapse:collapse;font-size:' + fs + '"><thead><tr><th style="border:1.5px solid #000;padding:5px;width:8%">م</th><th style="border:1.5px solid #000;padding:5px;text-align:right">الاسم</th><th style="border:1.5px solid #000;padding:5px;width:18%">صافي الراتب</th><th style="border:1.5px solid #000;padding:5px;width:32%">التوقيع</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td colspan="2" style="border:1.5px solid #000;padding:5px;text-align:center"><b>الإجمالي (' + batchSelectedKeys.length + ')</b></td><td style="border:1.5px solid #000;padding:5px;text-align:center"><b>' + fmt(tot) + '</b></td><td style="border:1.5px solid #000"></td></tr></tfoot></table></div>';
-  cancelBatchMode();
-  generateAndOutputPdf(pdf, "كشف_توقيع_" + sh + "_" + DB.month + ".pdf");
-}
-function addCustodyTx() {
-  var t = document.getElementById("cusType").value, a = Number(document.getElementById("cusAmount").value) || 0, n = document.getElementById("cusNote").value.trim() || (t === "in" ? "عهدة إضافية" : "مصروفات");
-  if (a <= 0) { alert("أدخل مبلغاً صحيحاً."); return; }
-  DB.custodyTx.unshift({ id: Date.now(), type: t, amount: a, note: n, date: new Date().toLocaleDateString("ar-EG") });
-  document.getElementById("cusAmount").value = ""; document.getElementById("cusNote").value = ""; saveDB(); renderCustody();
-}
-function deleteCustodyTx(id) { DB.custodyTx = DB.custodyTx.filter(function(x) { return x.id !== id; }); saveDB(); renderCustody(); }
-
-function renderCustody() {
-  var tot = 0, paid = 0, ein = 0, eout = 0;
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (isSystemSheet(sn)) return;
-    DB.sites[sn].forEach(function(e, i) {
-      calcEmp(e); tot += e.netFinal;
-      var b = String(e.bank || "").toUpperCase();
-      if (b.indexOf("CIB") === -1 && b.indexOf("BM") === -1 && e.netFinal > 0 && DB.cash[sn + "|" + e.code + "|" + i] === "تم القبض") paid += e.netFinal;
-    });
-  });
-  DB.custodyTx.forEach(function(x) { if (x.type === "in") ein += x.amount; else eout += x.amount; });
-  var avail = ((DB.cib + DB.bm) - tot) + ein - paid - eout;
-  document.getElementById("custodySummary").innerHTML =
-    '<div class="kpi"><span>تحويل CIB/BM</span><strong>' + fmt(DB.cib + DB.bm) + '</strong></div>' +
-    '<div class="kpi" style="border-color:#059669"><span>عهدة إضافية (+)</span><strong style="color:#059669">+' + fmt(ein) + '</strong></div>' +
-    '<div class="kpi" style="border-color:#d97706"><span>المنصرف (-)</span><strong style="color:#d97706">' + fmt(paid + eout) + '</strong></div>' +
-    '<div class="kpi" style="border-color:#0284c7;background:#f0f9ff"><span>المتاح الفعلي</span><strong style="color:#0284c7">' + fmt(avail) + '</strong></div>';
-  var lb = document.getElementById("custodyTxList"); lb.innerHTML = "";
-  DB.custodyTx.forEach(function(x) {
-    var r = document.createElement("div"); r.className = "cash-row";
-    r.innerHTML = '<div><b>' + x.note + '</b><br><small>' + x.date + '</small></div><div><b style="color:' + (x.type === "in" ? "#059669" : "#e11d48") + '">' + (x.type === "in" ? "+" : "-") + fmt(x.amount) + '</b> <button class="btn btn-red" style="padding:4px 8px" onclick="deleteCustodyTx(' + x.id + ')">X</button></div>';
-    lb.appendChild(r);
-  });
-}
-
-function setBaseline() { if (confirm("تثبيت القيم الحالية كنقطة صفر؟")) { DB.base = JSON.parse(JSON.stringify(DB.sites)); saveDB(); renderAudit(); } }
-function renderAudit() {
-  if (!DB.base) return; var ops = 0, diff = 0, box = document.getElementById("auditList"); box.innerHTML = "";
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (isSystemSheet(sn)) return;
-    var bm = new Map((DB.base[sn] || []).map(function(x) { return [x.code + "|" + x.role, x]; }));
-    DB.sites[sn].forEach(function(c) {
-      calcEmp(c); var o = bm.get(c.code + "|" + c.role);
-      if (o && calcEmp(o).netFinal !== c.netFinal) {
-        ops++; var d = c.netFinal - o.netFinal; diff += d;
-        var it = document.createElement("div"); it.className = "card";
-        it.innerHTML = '<b>[' + siteLabel(sn) + '] ' + c.name + ' (#' + c.code + ')</b><br>الأصلي: ' + fmt(o.netFinal) + ' | الحالي: ' + fmt(c.netFinal) + ' | الفرق: <b>' + (d >= 0 ? "+" : "") + fmt(d) + '</b>';
-        box.appendChild(it);
-      }
-    });
-  });
-  document.getElementById("cntBadge").textContent = ops; document.getElementById("aOps").textContent = ops + " عملية";
-  document.getElementById("aDiff").textContent = (diff >= 0 ? "+" : "") + fmt(diff) + " ج.م";
-}
-
-async function exportFinalClean() {
-  var wb = rawWorkbookB64 ? XLSX.read(rawWorkbookB64, { type: "base64", cellStyles: true }) : XLSX.utils.book_new();
-  wb.SheetNames = wb.SheetNames.filter(function(sn) {
-    if (isSystemSheet(sn) && sn.toLowerCase() !== "sum") { delete wb.Sheets[sn]; return false; }
-    return true;
-  });
-  var borderAll = { top: { style: "thin", color: { rgb: "000000" } }, bottom: { style: "thin", color: { rgb: "000000" } }, left: { style: "thin", color: { rgb: "000000" } }, right: { style: "thin", color: { rgb: "000000" } } };
-  var headerStyle = { font: { name: "Tahoma", sz: 11, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "1E3A8A" } }, alignment: { horizontal: "center", vertical: "center" }, border: borderAll };
-  var cellStyle = { font: { name: "Tahoma", sz: 10 }, alignment: { horizontal: "center", vertical: "center" }, border: borderAll };
-  var nameStyle = { font: { name: "Tahoma", sz: 10, bold: true }, alignment: { horizontal: "right", vertical: "center" }, border: borderAll };
-  var totalStyle = { font: { name: "Tahoma", sz: 11, bold: true, color: { rgb: "0F172A" } }, fill: { fgColor: { rgb: "FEF3C7" } }, alignment: { horizontal: "center", vertical: "center" }, border: borderAll };
-
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (isSystemSheet(sn)) return;
-    var valid = DB.sites[sn].filter(function(e) { return String(e.code).trim() !== "13609"; });
-    var ws = wb.Sheets[sn];
-    var orig = ws ? XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }) : [];
-    var headerRows = orig.length >= 8 ? orig.slice(0, 8) : [["م","Code","Name","Role","Salary","Shift","","Bonus","Prize","Eid","Vac","Add","1x","2x","Late","Hrs","Pen","Uni","Ins","Ded","NetB4","Loans","Net"]];
-    var sumBasic = 0, sumBonus = 0, sumAdd = 0, sumDed = 0, sumBefore = 0, sumLoans = 0, sumNet = 0;
-    var body = valid.map(function(e, idx) {
-      calcEmp(e);
-      sumBasic += (Number(e.basic) || 0); sumBonus += (Number(e.bonus) || 0);
-      sumAdd += e.totalAdd; sumDed += e.totalDed;
-      sumBefore += e.netBefore; sumLoans += (Number(e.loans) || 0); sumNet += e.netFinal;
-      return [idx + 1, e.code, e.name, e.role, e.basic, e.shift, "", e.bonus, e.prize, e.eid, e.vac, e.totalAdd, e.d1x, e.d2x, e.late, e.hrs, e.pen, e.uni, e.ins, e.totalDed, e.netBefore, e.loans, e.netFinal];
-    });
-    var totalRow = ["", "", "الإجمالي (" + valid.length + ")", "", sumBasic, "", "", sumBonus, "", "", "", sumAdd, "", "", "", "", "", "", "", sumDed, sumBefore, sumLoans, sumNet];
-    var allRows = headerRows.concat(body).concat([totalRow]);
-    var newWs = XLSX.utils.aoa_to_sheet(allRows);
-    var hRowIdx = headerRows.length - 1, tRowIdx = allRows.length - 1;
-    for (var r = hRowIdx; r <= tRowIdx; r++) {
-      for (var c = 0; c < 23; c++) {
-        var addr = XLSX.utils.encode_cell({ r: r, c: c });
-        if (!newWs[addr]) newWs[addr] = { t: "s", v: "" };
-        if (r === hRowIdx) newWs[addr].s = headerStyle;
-        else if (r === tRowIdx) newWs[addr].s = totalStyle;
-        else newWs[addr].s = (c === 2) ? nameStyle : cellStyle;
-        if (typeof newWs[addr].v === "number" && r > hRowIdx) newWs[addr].z = "#,##0";
-      }
-    }
-    newWs["!cols"] = [{ wch: 5 }, { wch: 10 }, { wch: 32 }, { wch: 14 }, { wch: 11 }, { wch: 7 }, { wch: 4 }, { wch: 10 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 9 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 12 }, { wch: 11 }, { wch: 13 }];
-    newWs["!views"] = [{ rightToLeft: true }];
-    if (ws) wb.Sheets[sn] = newWs; else XLSX.utils.book_append_sheet(wb, newWs, sn);
-  });
-  wb.SheetNames.forEach(function(sn) { if (wb.Sheets[sn]) wb.Sheets[sn]["!views"] = [{ rightToLeft: true }]; });
-  var fileName = "رواتب_نهائي_" + (DB.month || "الشهر") + ".xlsx";
-  var wbOutB64 = XLSX.write(wb, { bookType: "xlsx", type: "base64" });
-  await saveAndShareFile(wbOutB64, fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-}
-
-function renderShowRoom() {
-  if (IS_ANDROID) return;
-  var sb = document.getElementById("showBox"); if (!sb) return;
-  var stats = [], gNet = 0, gAdd = 0, recs = 0, codes = new Set();
-  Object.keys(DB.sites).forEach(function(sn) {
-    if (isSystemSheet(sn)) return;
-    var sN = 0, sB = 0, sA = 0, sD = 0;
-    DB.sites[sn].forEach(function(e) { calcEmp(e); sN += e.netFinal; sB += e.basic; sA += e.totalAdd; sD += e.totalDed; recs++; if (e.code) codes.add(e.code); });
-    gNet += sN; gAdd += sA; stats.push({ name: sn, count: DB.sites[sn].length, basic: sB, add: sA, ded: sD, net: sN });
-  });
-  stats.sort(function(a, b) { return b.net - a.net; });
-  var maxN = stats.length ? stats[0].net : 1, cols = ["#0284c7","#059669","#7c3aed","#d97706","#e11d48","#0d9488"];
-  var h = '<div class="kpis"><div class="kpi"><span>إجمالي الصافي</span><strong>' + fmt(gNet) + '</strong></div><div class="kpi"><span>القوة (أفراد/سجلات)</span><strong>' + codes.size + ' / ' + recs + '</strong></div><div class="kpi"><span>المتوسط</span><strong>' + fmt(recs ? gNet / recs : 0) + '</strong></div><div class="kpi"><span>الإضافي</span><strong>' + fmt(gAdd) + '</strong></div></div><div class="card"><h3 style="margin-bottom:10px">توزيع التكلفة حسب الموقع</h3>';
-  stats.forEach(function(st, i) {
-    var pct = gNet ? ((st.net / gNet) * 100).toFixed(1) : 0, w = maxN ? Math.max(4, Math.round((st.net / maxN) * 100)) : 0;
-    h += '<div class="pbi-bar-row"><div class="pbi-bar-label"><span>' + siteLabel(st.name) + ' (' + st.count + ')</span><span>' + fmt(st.net) + ' (' + pct + '%)</span></div><div class="pbi-bar-track"><div class="pbi-bar-fill" style="width:' + w + '%;background:' + cols[i % cols.length] + '"></div></div></div>';
-  });
-  h += '</div><div class="card"><table class="pbi-table"><thead><tr><th>الموقع</th><th>العدد</th><th>الأساسي</th><th>الإضافي</th><th>الخصم</th><th>الصافي</th><th>%</th></tr></thead><tbody>';
-  stats.forEach(function(st) { h += '<tr><td><b>' + siteLabel(st.name) + '</b></td><td>' + st.count + '</td><td>' + fmt(st.basic) + '</td><td>' + fmt(st.add) + '</td><td>' + fmt(st.ded) + '</td><td><b>' + fmt(st.net) + '</b></td><td>' + (gNet ? ((st.net / gNet) * 100).toFixed(1) : 0) + '%</td></tr>'; });
-  sb.innerHTML = h + '</tbody></table></div>';
-}
-
-initUI();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
-
-
