@@ -1,0 +1,9 @@
+﻿{
+  "appId": "com.elnour.payroll",
+  "appName": "ElNourPayroll",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
