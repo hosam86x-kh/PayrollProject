@@ -19,7 +19,7 @@ jobs:
       - name: Install and Bundle XLSX
         run: |
           npm install
-          curl -fL "https://unpkg.com" -o www/xlsx.bundle.js
+          curl -fL "https://jsdelivr.net" -o www/xlsx.bundle.js
           npx cap add android
           npx cap sync android
       - name: Build APK
