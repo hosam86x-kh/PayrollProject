@@ -16,10 +16,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Install and Bundle XLSX
+      - name: Install Dependencies and Bundle XLSX
         run: |
           npm install
-          curl -fL "https://jsdelivr.net" -o www/xlsx.bundle.js
+          npm install xlsx-js-style --no-save
+          find node_modules -name "xlsx.bundle.js" -exec cp {} www/xlsx.bundle.js \;
+          ls -lh www/xlsx.bundle.js
           npx cap add android
           npx cap sync android
       - name: Build APK
