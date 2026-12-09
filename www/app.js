@@ -1,4 +1,4 @@
-﻿var DB = { month: "", cib: 0, bm: 0, sites: {}, base: null, cash: {}, custodyTx: [] };
+var DB = { month: "", cib: 0, bm: 0, sites: {}, base: null, cash: {}, custodyTx: [] };
 var rawWorkbookB64 = "", currentModalKey = "";
 var SITE_AR = {
   "sum": "ملخص الرواتب", "10th of ramadan": "العاشر من رمضان", "maadi": "المعادي",
@@ -14,15 +14,34 @@ function isSystemSheet(n) {
 }
 function fmt(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("en-US"); }
 function num(v) { if (typeof v === "number") return isNaN(v) ? 0 : v; var n = parseFloat(String(v || "").replace(/,/g, "").trim()); return isNaN(n) ? 0 : n; }
-function saveDB() {
-  try { localStorage.setItem("ELNOUR_PAY_V5", JSON.stringify(DB)); } catch (e) {}
-  try { if (rawWorkbookB64) localStorage.setItem("ELNOUR_WB_V5", rawWorkbookB64); } catch (e) {}
+
+function idbOpen(cb) {
+  var req = indexedDB.open("ElNourPayrollIDB", 1);
+  req.onupgradeneeded = function(e) { e.target.result.createObjectStore("kv"); };
+  req.onsuccess = function(e) { cb(e.target.result); };
+  req.onerror = function() { cb(null); };
 }
-function loadDB() {
-  try {
-    var s = localStorage.getItem("ELNOUR_PAY_V5"); if (s) DB = Object.assign(DB, JSON.parse(s));
-    rawWorkbookB64 = localStorage.getItem("ELNOUR_WB_V5") || "";
-  } catch (e) {}
+function saveDB() {
+  idbOpen(function(db) {
+    if (!db) return;
+    var tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put(DB, "db_data");
+    if (rawWorkbookB64) tx.objectStore("kv").put(rawWorkbookB64, "raw_wb");
+  });
+}
+function loadDB(done) {
+  try { localStorage.removeItem("ELNOUR_PAY_V5"); localStorage.removeItem("ELNOUR_WB_V5"); } catch (e) {}
+  idbOpen(function(db) {
+    if (!db) { done(); return; }
+    var tx = db.transaction("kv", "readonly"), st = tx.objectStore("kv");
+    var r1 = st.get("db_data"), r2 = st.get("raw_wb");
+    tx.oncomplete = function() {
+      if (r1.result) DB = Object.assign(DB, r1.result);
+      if (r2.result) rawWorkbookB64 = r2.result;
+      done();
+    };
+    tx.onerror = function() { done(); };
+  });
 }
 function calcEmp(e) {
   var basic = num(e.basic), shift = num(e.shift) || 30, dayRate = shift > 0 ? basic / shift : 0, hrRate = dayRate / 8;
@@ -191,9 +210,30 @@ document.getElementById("btnBaseline").onclick = function() { DB.base = JSON.par
 function closeM() { document.getElementById("empModal").classList.remove("open"); renderAll(); }
 document.getElementById("btnCloseModal").onclick = closeM; document.getElementById("btnSaveModal").onclick = closeM;
 document.getElementById("btnPrintSlip").onclick = function() { var recs = getEmpRecs(currentModalKey); if (!recs.length) return; var g = 0, h = ""; recs.forEach(function(r) { var e = calcEmp(r.emp); g += e.netFinal; h += "<p><b>" + siteLabel(r.site) + ":</b> صافي " + fmt(e.netFinal) + " ج.م</p>"; }); document.getElementById("printZone").innerHTML = "<div style='direction:rtl;padding:20px'><h2>" + recs[0].emp.name + "</h2>" + h + "<h3>الإجمالي: " + fmt(g) + " ج.م</h3></div>"; window.print(); };
-document.getElementById("btnExportFinal").onclick = function() { if (typeof XLSX === "undefined") { alert("مكتبة الإكسيل غير محملة"); return; } var wb = rawWorkbookB64 ? XLSX.read(rawWorkbookB64, { type: "base64" }) : XLSX.utils.book_new(); XLSX.writeFile(wb, "رواتب_نهائي_" + (DB.month || "الشهر") + ".xlsx"); };
-document.getElementById("excelFile").onchange = function(ev) {
-  var f = ev.target.files[0]; if (!f) return; if (typeof XLSX === "undefined") { alert("مكتبة الإكسيل غير محملة!"); return; }
-  var rd = new FileReader(); rd.onload = function(e) { try { var u = new Uint8Array(e.target.result), b = ""; for (var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]); rawWorkbookB64 = btoa(b); parseWorkbook(XLSX.read(u, { type: "array" }), f.name); saveDB(); renderAll(); alert("تم الاستيراد بنجاح!"); } catch (err) { alert("خطأ: " + err.message); } }; rd.readAsArrayBuffer(f); ev.target.value = "";
+document.getElementById("btnExportFinal").onclick = function() {
+  if (typeof XLSX === "undefined") { alert("مكتبة الإكسيل غير محملة"); return; }
+  var wb = rawWorkbookB64 ? XLSX.read(rawWorkbookB64, { type: "base64" }) : XLSX.utils.book_new();
+  XLSX.writeFile(wb, "رواتب_نهائي_" + (DB.month || "الشهر") + ".xlsx");
 };
-loadDB(); renderAll();
+document.getElementById("excelFile").onchange = function(ev) {
+  var files = ev.target.files;
+  if (!files || !files.length) return;
+  var f = files.item(0);
+  if (typeof XLSX === "undefined") { alert("مكتبة الإكسيل غير محملة!"); return; }
+  var rd = new FileReader();
+  rd.onload = function(e) {
+    try {
+      var u = new Uint8Array(e.target.result), b = "";
+      for (var i = 0; i < u.length; i++) b += String.fromCharCode(u.item ? u.item(i) : u[i]);
+      rawWorkbookB64 = btoa(b);
+      parseWorkbook(XLSX.read(u, { type: "array" }), f.name);
+      saveDB();
+      renderAll();
+      alert("تم الاستيراد بنجاح!");
+    } catch (err) { alert("خطأ: " + err.message); }
+  };
+  rd.readAsArrayBuffer(f);
+  ev.target.value = "";
+};
+
+loadDB(function() { renderAll(); });
